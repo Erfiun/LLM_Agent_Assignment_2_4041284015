@@ -1,131 +1,99 @@
-# سامانه چندعاملی تولید داستان اختصاصی کودک
+# Personalized Children's Story Generator
 
-**نام مخزن:** `LLM_Agent_Assignment_2_4041284015`
+A multi-agent story generation project built with **Microsoft AutoGen AgentChat** and an OpenAI-compatible **AvalAI** endpoint. The workflow uses three independent agents: `Author`, `Editor`, and `Storyteller`.
 
-این پروژه برای تمرین دوم درس LLM Agents آماده شده است. مسیر اصلی پروژه سه عامل مستقل `Author`، `Editor` و `Storyteller` را با Microsoft AutoGen AgentChat به‌کار می‌گیرد. هماهنگ‌کننده در `main.py` ترتیب اجرا و حداکثر دو دور اصلاح نویسنده را مدیریت می‌کند.
+## Workflow
 
-## اجرای پروژه بدون API و بدون هزینه سرویس
+1. `Author` creates a story draft from the input JSON.
+2. `Editor` reviews the draft for requirement coverage, coherence, age suitability, and safety, then returns actionable feedback.
+3. `Author` can revise the draft up to two times. The coordinator keeps the best available candidate.
+4. `Storyteller` prepares the selected story for read-aloud delivery while preserving its plot, characters, moral, and ending.
+5. `Editor` performs a final review of the storyteller's version.
+6. The program writes the result using the required five-field JSON format.
 
-برای اجرای فوری، بدون حساب کاربری، کلید API، اینترنت یا پرداخت، از حالت آفلاین استفاده کنید. این حالت از الگوی محلی و قطعی برای ساخت داستان استفاده می‌کند و **مدل زبانی یا عامل AutoGen اجرا نمی‌کند**. هدف آن اجرای قابل تکرار پروژه و بررسی قرارداد ورودی/خروجی در محیط بدون سرویس پولی است.
+## Requirements
 
-### Windows 10/11 (PowerShell)
+- Python 3.10 or later
+- An AvalAI API key and a model available to your account
 
-```powershell
-py -3 -m venv .venv
-.venv\Scripts\Activate.ps1
-python main.py --input examples/input_01.json --output output.json --offline
-```
-
-اگر فعال‌سازی محیط مجازی در PowerShell مسدود بود، می‌توانید بدون فعال‌سازی اجرا کنید:
-
-```powershell
-.venv\Scripts\python.exe main.py --input examples/input_01.json --output output.json --offline
-```
-
-### Linux / macOS
+## Installation
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python main.py --input examples/input_01.json --output output.json --offline
+python -m venv .venv
 ```
 
-حالت آفلاین به نصب هیچ بسته خارجی نیاز ندارد؛ فقط Python 3.10 یا بالاتر لازم است. خروجی در `output.json` و گزارش اجرا در `logs/` ذخیره می‌شود.
-
-## حالت واقعی AutoGen و AvalAI (اختیاری)
-
-برای اجرای مسیر مبتنی بر مدل زبانی، باید به یک endpoint سازگار و دارای اعتبار دسترسی داشته باشید. این مسیر ممکن است هزینه داشته باشد. کلید API در پروژه قرار داده نشده است.
+Windows PowerShell:
 
 ```powershell
+.venv\Scripts\Activate.ps1
+```
+
+macOS / Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies:
+
+```bash
 python -m pip install -r requirements.txt
+```
+
+## Configuration
+
+Create a local `.env` file from the example. Windows PowerShell:
+
+```powershell
 Copy-Item .env.example .env
 ```
 
-سپس مقادیر `AVALAI_API_KEY` و `AVALAI_MODEL` را فقط در فایل محلی `.env` تنظیم کنید. مقدار پیش‌فرض `AVALAI_BASE_URL` برابر `https://api.avalai.ir/v1` است. شناسه مدل باید در حساب شما فعال باشد. سپس اجرا:
+Set the following values in `.env`:
 
-```powershell
+```env
+AVALAI_API_KEY=your_api_key
+AVALAI_BASE_URL=https://api.avalai.ir/v1
+AVALAI_MODEL=gpt-4o-mini
+```
+
+Use a model identifier enabled for your AvalAI account. Keep `.env` private; do not commit API keys.
+
+## Run
+
+```bash
 python main.py --input examples/input_01.json --output output.json
 ```
 
-در این مسیر سه `AssistantAgent` مستقل از AutoGen AgentChat از یک `OpenAIChatCompletionClient` مشترک استفاده می‌کنند. استفاده از endpoint سازگار با OpenAI به معنی تضمین سازگاری کامل همه مدل‌ها و قابلیت‌ها نیست؛ تنظیمات باید با مستندات سرویس انتخابی تطبیق داده شوند.
+The output contains exactly these keys:
 
-## نصب وابستگی‌های مسیر زنده
-
-```bash
-python -m pip install -r requirements.txt
+```json
+{
+  "story_id": "...",
+  "title": "...",
+  "story": "...",
+  "moral": "...",
+  "age_range": "..."
+}
 ```
 
-AutoGen به Python 3.10 یا بالاتر نیاز دارد. بسته‌های موردنیاز شامل `autogen-agentchat`، افزونه OpenAI در `autogen-ext` و `python-dotenv` هستند. حالت `--offline` حتی بدون نصب این بسته‌ها قابل اجراست.
+For a local template-based preview without API calls, add `--offline` to the command. This preview does not run the AutoGen agents.
 
-## قرارداد ورودی
-
-نمونه کامل در `examples/input_01.json` قرار دارد. ورودی باید یک شیء JSON با ساختار زیر باشد:
-
-- `story_id`: شناسه متنی غیرخالی.
-- `child`: شامل `first_name`، `age`، `interests`، `favorite_character` و `reading_level`.
-- `story_request`: شامل `theme`، `moral`، `setting`، `target_word_count`، `must_include` و `avoid`.
-
-سن باید بین ۳ تا ۱۲ و تعداد واژه هدف بین ۵۰ تا ۲۰۰۰ باشد. فیلدهای اضافی در شیء `child` رد می‌شوند. از اطلاعات واقعی و حساس کودکان استفاده نکنید؛ نمونه‌ها ساختگی هستند.
-
-## قرارداد خروجی
-
-خروجی JSON دقیقاً پنج کلید دارد:
-
-`story_id`, `title`, `story`, `moral`, `age_range`
-
-هیچ کلید اضافی مجاز نیست.
-
-## معماری و گردش کار حالت زنده
-
-1. `Author` پیش‌نویس اولیه داستان را تولید می‌کند.
-2. `Editor` پیش‌نویس را از نظر درخواست، انسجام، تناسب سنی و ایمنی بررسی می‌کند و بازخورد اجرایی می‌دهد.
-3. در صورت نیاز، بازخورد به `Author` بازگردانده می‌شود. حداکثر دو دور اصلاح مجاز است.
-4. اگر نسخه‌ای تأیید نشود، هماهنگ‌کننده بهترین نسخه موجود را بر اساس کنترل‌های قطعی و امتیاز ویراستار انتخاب می‌کند و تصمیم را ثبت می‌کند.
-5. `Storyteller` نسخه منتخب را برای بلندخوانی بازنویسی می‌کند و باید خط داستانی، شخصیت‌ها و پایان را حفظ کند.
-6. `Editor` نسخه نهایی را دوباره بررسی می‌کند. در صورت رد یا نامعتبر بودن خروجی، نسخه منتخب قبلی جایگزین می‌شود.
-7. خروجی با قرارداد پنج‌فیلدی ذخیره می‌شود.
-
-## حالت آفلاین
-
-حالت آفلاین برای زمانی است که API در دسترس نیست یا هزینه دارد. متن داستان را با الگوی محلی و ورودی‌های کاربر می‌سازد، عبارت‌های الزامی و ممنوع و طول تقریبی را بررسی می‌کند و هیچ تماس شبکه‌ای انجام نمی‌دهد. این حالت **جایگزین اجرای سه عامل هوش مصنوعی در ارزیابی بخش AutoGen نیست**؛ برای اجرای رایگان، نمایش ورودی/خروجی و آزمون بخش‌های قطعی پروژه است. در گزارش اجرا عبارت `MODE=OFFLINE_TEMPLATE` ثبت می‌شود.
-
-## آزمون‌ها
+## Tests
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-آزمون‌ها اعتبارسنجی ورودی/خروجی، فیلدهای مجاز کودک، استخراج JSON، کنترل واژه‌های ممنوع، وجود عبارت‌های الزامی، بازه تعداد کلمات، گردش کار شبیه‌سازی‌شده سه عامل، سقف دو اصلاح، انتخاب بهترین نسخه و حالت آفلاین را پوشش می‌دهند.
-
-آزمون‌های گردش کار با عامل‌های ساختگی انجام می‌شوند و **اثبات‌کننده اتصال زنده به AvalAI نیستند**. آزمون آفلاین، عملکرد الگوی محلی را بررسی می‌کند.
-
-## ساختار پوشه‌ها
+## Project Structure
 
 ```text
-agents/       تعریف سه عامل AutoGen
-prompts/      دستورهای سیستمی عامل‌ها
-examples/     سه ورودی و سه خروجی نمونه
-logs/         گزارش‌های اجرا
-tests/       آزمون‌های واحد و گردش کار
-main.py       اعتبارسنجی، هماهنگ‌کننده و رابط خط فرمان
-requirements.txt
-.env.example
-README.md
-report.md
+agents/       Agent definitions
+prompts/      System instructions for each agent
+examples/     Sample JSON inputs and outputs
+logs/         Runtime logs
+tests/        Automated tests
+main.py       CLI entry point and workflow coordinator
+report.md     Project report
 ```
 
-## امنیت و حریم خصوصی
-
-- کلید API را در کد یا GitHub قرار ندهید.
-- `.env` در `.gitignore` قرار دارد؛ فقط `.env.example` بدون کلید واقعی منتشر شود.
-- از نام و علایق ساختگی استفاده کنید.
-- فایل‌های Log ممکن است متن ورودی و داستان را نگه دارند؛ پیش از انتشار آن‌ها را بازبینی کنید.
-- خروجی مدل نیازمند بازبینی انسانی است؛ کنترل‌های خودکار تضمین کامل ایمنی نیستند.
-
-## محدودیت‌ها
-
-- حالت آفلاین، تولیدگر مبتنی بر الگو است و کیفیت یا تنوع مدل زبانی را ندارد.
-- مسیر زنده به API Key، اعتبار حساب، مدل فعال و سازگاری endpoint وابسته است و ممکن است هزینه داشته باشد.
-- تأیید معنایی و امتیازدهی در مسیر زنده به قضاوت مدل وابسته است.
-- شمارش واژه بر اساس جداکردن متن با فاصله انجام می‌شود و برای زبان فارسی تقریبی است.
-- اگر همه پیش‌نویس‌ها کنترل‌های قطعی را رد کنند، سیستم طبق الزام خاتمه، بهترین نسخه موجود را انتخاب می‌کند و هشدار را در Log ثبت می‌کند.
+Use fictional child profiles in test inputs. Do not include real identifying or sensitive information about children.
