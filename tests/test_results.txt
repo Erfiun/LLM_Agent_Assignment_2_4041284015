@@ -1,0 +1,21 @@
+Final verification record
+========================
+Python version: 3.13.5
+
+Commands executed:
+- python -m compileall -q .
+- python -m unittest discover -s tests -v
+- python main.py --input examples/input_01.json --output /tmp/offline_01.json --offline
+- python main.py --input examples/input_02.json --output /tmp/offline_02.json --offline
+- python main.py --input examples/input_03.json --output /tmp/offline_03.json --offline
+
+Unit tests: 15 passed, 0 failed.
+Offline CLI examples: 3 passed, 0 failed.
+Output word counts:
+- input_01: 411 words (target 450; allowed 405-495)
+- input_02: 209 words (target 225; allowed 202-247)
+- input_03: 495 words (target 550; allowed 495-605)
+
+JSON output contract: exactly story_id, title, story, moral, age_range.
+No API key or network request was used for offline tests.
+Live AutoGen/AvalAI execution was not performed because it requires installed AutoGen dependencies and an authorized provider API key.
